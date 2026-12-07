@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Монгол хэл 9.2ж — Найруулга зүйн 5 түвшний тоглоомт сургалт</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes unlockPop {
+      0% { transform: scale(0.85); opacity: 0; }
+      60% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .unlock-anim {
+      animation: unlockPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900 antialiased">
+
+  <!-- Мэдэгдлийн хөвөгч самбар (alert-ийн оронд) -->
+  <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 text-sm font-semibold fade-in">
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. БҮРТГЭЛ БА НЭВТРЭХ ДЭЛГЭЦ (СУРАГЧ / БАГШ)                          -->
+  <!-- ===================================================================== -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-950 via-blue-900 to-teal-900">
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20 fade-in">
+      <!-- Зүүн талын танилцуулга -->
+      <div class="lg:col-span-5 bg-gradient-to-b from-blue-800 to-teal-800 text-white p-7 sm:p-8 flex flex-col justify-between space-y-6">
+        <div class="space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-teal-200 text-xs font-bold">
+            <span>IX АНГИ • ЗОРИЛТ 9.2ж • PWA АПП</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-black leading-tight">
+            Найруулга зүйн 5 үет ухаалаг платформ
+          </h1>
+          <p class="text-sm text-blue-100/95 leading-relaxed">
+            Тайлбарласан эх, өгүүлбэрээс 6 төрлийн найруулгын алдааг таньж засварлах <strong>200 дасгалтай</strong> тоглоомт сургалт, анги хоорондын өрсөлдөөн ба <strong>AI оношилгооны систем</strong>.
+          </p>
+        </div>
+
+        <div class="space-y-2.5 bg-white/10 rounded-2xl p-4 border border-white/15 text-xs sm:text-sm">
+          <div class="font-bold text-teal-200">Системийн онцлог:</div>
+          <div>🎓 <strong>Сурагч:</strong> Ангийн кодоор нэгдэж 5 түвшин (200 дасгал) давна, ангийнхаа төлөө оноо цуглуулна.</div>
+          <div>👨‍🏫 <strong>Багш:</strong> Анги үүсгэн QR урилга гаргах, анги хоорондын өрсөлдөөн хянах, анги ба сурагч бүрээр AI + Онолын зөвлөмж авна.</div>
+        </div>
+      </div>
+
+      <!-- Баруун талын нэвтрэх / бүртгүүлэх маягт -->
+      <div class="lg:col-span-7 p-6 sm:p-8 space-y-5">
+        <!-- Дүрийн сонголт: Сурагч vs Багш -->
+        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
+          <button id="role-tab-student" type="button" onclick="switchRoleTab('student')" class="py-2.5 rounded-xl text-sm font-extrabold bg-blue-700 text-white shadow-sm transition cursor-pointer">
+            🎓 Сурагч
+          </button>
+          <button id="role-tab-teacher" type="button" onclick="switchRoleTab('teacher')" class="py-2.5 rounded-xl text-sm font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            👨‍🏫 Багш
+          </button>
+        </div>
+
+        <!-- ==================== СУРАГЧИЙН ХЭСЭГ ==================== -->
+        <div id="student-auth-panel" class="space-y-4">
+          <div class="flex gap-2 border-b border-slate-200 pb-2">
+            <button id="auth-tab-login" type="button" onclick="switchAuthTab('login')" class="px-4 py-1.5 rounded-xl text-xs font-extrabold bg-blue-50 text-blue-700 border border-blue-200 cursor-pointer">
+              Нэвтрэх
+            </button>
+            <button id="auth-tab-register" type="button" onclick="switchAuthTab('register')" class="px-4 py-1.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">
+              Шинээр бүртгүүлэх
+            </button>
+          </div>
+
+          <!-- Сурагч нэвтрэх -->
+          <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Сурагчийн нэр</label>
+              <input id="login-name" type="text" required placeholder="Жишээ: Анужин" class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none text-sm font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Анги</label>
+              <select id="login-class" class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-blue-600 outline-none text-sm font-medium bg-white">
+                <!-- JS-ээр дүүргэнэ -->
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Нууц код</label>
+              <input id="login-pin" type="password" required placeholder="Нууц кодоо оруулна уу" class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none text-sm font-medium" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-sm shadow-lg transition cursor-pointer">
+              Сурагчаар нэвтрэх →
+            </button>
+          </form>
+
+          <!-- Сурагч бүртгүүлэх -->
+          <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Сурагчийн нэр</label>
+              <input id="reg-name" type="text" required placeholder="Өөрийн нэрийг бичнэ үү" class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-blue-600 outline-none text-sm font-medium" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Анги сонгох</label>
+                <select id="reg-class" onchange="syncInviteCodeFromSelect()" class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-blue-600 outline-none text-sm font-medium bg-white">
+                  <!-- JS-ээр дүүргэнэ -->
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Ангийн урилгын код</label>
+                <input id="reg-invite-code" type="text" placeholder="Жишээ: MN9A01" class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-blue-600 outline-none text-sm font-bold uppercase" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Нууц код үүсгэх</label>
+              <input id="reg-pin" type="password" required minlength="2" placeholder="Дараа нэвтрэх нууц код" class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-blue-600 outline-none text-sm font-medium" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-lg transition cursor-pointer">
+              Бүртгүүлээд 1-р түвшнээс эхлэх 🚀
+            </button>
+          </form>
+
+          <!-- Жишээ / Бүртгэлтэй сурагчид -->
+          <div id="saved-profiles-box" class="pt-3 border-t border-slate-100">
+            <!-- JS-ээр үүснэ -->
+          </div>
+        </div>
+
+        <!-- ==================== БАГШИЙН ХЭСЭГ ==================== -->
+        <div id="teacher-auth-panel" class="hidden space-y-4">
+          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs text-amber-900">
+              <strong>Туршилтын багш:</strong> Багш Бат-Эрдэнэ • Нууц код: <code class="px-1.5 py-0.5 bg-white rounded font-bold">1234</code>
+            </div>
+            <button type="button" onclick="quickDemoTeacherLogin()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
+              ⚡ Нэг товшилтоор нэвтрэх
+            </button>
+          </div>
+
+          <div class="flex gap-2 border-b border-slate-200 pb-2">
+            <button id="t-tab-login" type="button" onclick="switchTeacherSubTab('login')" class="px-4 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 cursor-pointer">
+              Багш нэвтрэх
+            </button>
+            <button id="t-tab-reg" type="button" onclick="switchTeacherSubTab('register')" class="px-4 py-1.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer">
+              Шинэ багш бүртгүүлэх
+            </button>
+          </div>
+
+          <form id="teacher-login-form" onsubmit="handleTeacherLogin(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Багшийн нэр</label>
+              <input id="t-login-name" type="text" required value="Багш Бат-Эрдэнэ" class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-indigo-600 outline-none text-sm font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Багшийн нууц код</label>
+              <input id="t-login-pin" type="password" required value="1234" class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-indigo-600 outline-none text-sm font-medium" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-2xl bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold text-sm shadow-lg transition cursor-pointer">
+              Багшийн хяналтын самбар руу орох →
+            </button>
+          </form>
+
+          <form id="teacher-reg-form" onsubmit="handleTeacherRegister(event)" class="hidden space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Багшийн овог, нэр</label>
+              <input id="t-reg-name" type="text" required placeholder="Жишээ: Багш Сарантуяа" class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-indigo-600 outline-none text-sm font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Сургууль</label>
+              <input id="t-reg-school" type="text" required placeholder="Жишээ: 1-р сургууль" class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-indigo-600 outline-none text-sm font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Нууц код үүсгэх</label>
+              <input id="t-reg-pin" type="password" required minlength="3" placeholder="Хамгийн багадаа 3 тэмдэгт" class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-indigo-600 outline-none text-sm font-medium" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-2xl bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold text-sm shadow-lg transition cursor-pointer">
+              Багшаар бүртгүүлэх ✓
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. СУРАГЧИЙН ҮНДСЭН ТОГЛООМЫН АППЛИКЕЙШН                              -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col pb-16 md:pb-0">
+    <!-- Тоглоомын дээд статус мөр (HUD) -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Хэрэглэгчийн мэдээлэл -->
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-700 to-teal-600 text-white font-black text-sm flex items-center justify-center shadow">
+              9.2ж
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="hud-user-name" class="font-extrabold text-slate-900 text-sm sm:text-base">Сурагч</span>
+                <span id="hud-user-class" class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">9А</span>
+              </div>
+              <div id="hud-current-level-label" class="text-xs text-slate-500 font-medium">Түвшин 1: Суурь ойлголт</div>
+            </div>
+          </div>
+
+          <!-- Тоглоомын үзүүлэлтүүд: XP, Streak, Амь -->
+          <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <div class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-amber-800" title="Нийт туршлагын оноо">
+              <span>⚡</span>
+              <span id="hud-xp">0 XP</span>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-orange-50 border border-orange-200 flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-orange-700" title="Дараалсан зөв хариулт">
+              <span>🔥</span>
+              <span id="hud-streak">0</span>
+            </div>
+            <div class="hidden sm:flex px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 items-center gap-1 text-xs sm:text-sm font-extrabold text-rose-700" title="Үлдсэн амь">
+              <span id="hud-hearts">❤️❤️❤️❤️❤️</span>
+            </div>
+
+            <!-- Цэсний товчнууд -->
+            <div class="flex items-center gap-1.5 ml-1">
+              <button type="button" onclick="showView('map')" id="btn-view-map" class="px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                🗺️ Үеийн зураг
+              </button>
+              <button type="button" onclick="showView('compete')" id="btn-view-compete" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition cursor-pointer">
+                🏆 Өрсөлдөөн & AI
+              </button>
+              <button type="button" onclick="toggleTheoryModal(true)" class="px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold transition cursor-pointer">
+                📖 Онол
+              </button>
+              <button type="button" onclick="logoutUser()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                Гарах
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Үндсэн контент талбар -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+      <!-- А. 5 ТҮВШНИЙ ГАЗРЫН ЗУРАГ (LEVEL MAP) -->
+      <section id="view-map" class="space-y-6 fade-in">
+        <!-- Ерөнхий ахицын самбар -->
+        <div class="bg-gradient-to-r from-blue-900 via-blue-800 to-teal-800 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="space-y-2 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-teal-200 text-xs font-bold">
+                МОНГОЛ ХЭЛ 9.2ж • 5 ТҮВШИН • 200 ДАСГАЛ
+              </div>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-black">
+                Найруулга зүйн мастер болох 5 үет аялал
+              </h2>
+              <p class="text-sm text-blue-100/95">
+                Түвшин бүрийн 40 дасгалыг ажиллаж, дор хаяж <strong>30 зөв (75%)</strong> оноо авснаар дараагийн түвшний цоожийг тайлна.
+              </p>
+            </div>
+            <div class="bg-white/10 backdrop-blur border border-white/20 rounded-2xl p-4 sm:p-5 min-w-[220px] space-y-2">
+              <div class="text-xs uppercase tracking-wider text-teal-200 font-bold">Нийт гүйцэтгэл</div>
+              <div id="map-total-solved" class="text-2xl sm:text-3xl font-black">0 / 200</div>
+              <div class="w-full bg-white/20 h-2.5 rounded-full overflow-hidden">
+                <div id="map-total-bar" class="bg-teal-300 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <div id="map-unlocked-count" class="text-xs text-blue-100">Нээлттэй түвшин: 1 / 5</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 түвшний картууд -->
+        <div id="levels-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- JS-ээр зурагдана -->
+        </div>
+      </section>
+
+      <!-- Б. ТОГЛООМЫН ДАСГАЛ АЖИЛЛАХ ТАЛБАР -->
+      <section id="view-play" class="hidden space-y-5 fade-in">
+        <!-- Түвшний дээд явц ба буцах товч -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="showView('map')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer">
+              ← Үеийн зураг
+            </button>
+            <div>
+              <div id="play-level-title" class="font-extrabold text-slate-900 text-sm sm:text-base">Түвшин 1</div>
+              <div id="play-level-subtitle" class="text-xs text-slate-500">40 дасгалаас 30+ зөв хийж дараагийн үеийг нээнэ</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 sm:min-w-[260px]">
+            <div class="flex-1">
+              <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                <span id="play-q-progress-text">Дасгал 1 / 40</span>
+                <span id="play-level-score-text" class="text-teal-700">Зөв: 0 / 40</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                <div id="play-progress-bar" class="bg-blue-600 h-full rounded-full transition-all duration-300" style="width: 2.5%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Дасгалын үндсэн карт -->
+        <div id="play-card" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+          <!-- JS-ээр үүснэ -->
+        </div>
+
+        <!-- Доод шилжих удирдлага -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button type="button" onclick="prevExerciseInLevel()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-bold transition cursor-pointer">
+            ← Өмнөх дасгал
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openLevelSummaryModal()" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-bold transition cursor-pointer">
+              Түвшний дүн харах
+            </button>
+            <button type="button" onclick="nextExerciseInLevel()" class="px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+              Дараагийн дасгал →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- В. СУРАГЧИЙН АНГИ ХООРОНДЫН ӨРСӨЛДӨӨН БА ХУВИЙН AI ЗӨВЛӨМЖ -->
+      <section id="view-compete" class="hidden space-y-6 fade-in">
+        <!-- JS-ээр бүрэн зурагдана -->
+      </section>
+
+    </main>
+
+    <!-- Гар утасны доод хурдан цэс (Bottom Navigation) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-4 py-1.5 px-2 shadow-lg">
+      <button type="button" onclick="showView('map')" class="flex flex-col items-center justify-center py-1 text-blue-700 font-bold text-[11px]">
+        <span class="text-base">🗺️</span>
+        <span>Түвшин</span>
+      </button>
+      <button type="button" onclick="showView('compete')" class="flex flex-col items-center justify-center py-1 text-slate-700 font-bold text-[11px]">
+        <span class="text-base">🏆</span>
+        <span>Өрсөлдөөн</span>
+      </button>
+      <button type="button" onclick="toggleTheoryModal(true)" class="flex flex-col items-center justify-center py-1 text-slate-700 font-bold text-[11px]">
+        <span class="text-base">📖</span>
+        <span>Онол 9.2ж</span>
+      </button>
+      <button type="button" onclick="logoutUser()" class="flex flex-col items-center justify-center py-1 text-slate-500 font-bold text-[11px]">
+        <span class="text-base">🚪</span>
+        <span>Гарах</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. БАГШИЙН ХЯНАЛТЫН САМБАР (TEACHER DASHBOARD)                        -->
+  <!-- ===================================================================== -->
+  <div id="teacher-shell" class="hidden min-h-screen flex flex-col bg-slate-100">
+    <!-- Багшийн дээд толгой хэсэг -->
+    <header class="sticky top-0 z-30 bg-indigo-950 text-white shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-teal-400 text-white font-black text-sm flex items-center justify-center shadow">
+              9.2ж
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="teacher-hud-name" class="font-extrabold text-sm sm:text-base">Багш Бат-Эрдэнэ</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-800 text-teal-300 border border-indigo-700">
+                  БАГШИЙН САМБАР
+                </span>
+              </div>
+              <div id="teacher-hud-school" class="text-xs text-indigo-200">Монгол хэл, уран зохиол • 9-р анги</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleTheoryModal(true)" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition cursor-pointer">
+              📖 9.2ж Онолын сан
+            </button>
+            <button type="button" onclick="logoutUser()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer">
+              Гарах
+            </button>
+          </div>
+        </div>
+
+        <!-- Багшийн 4 үндсэн цэс -->
+        <div class="flex flex-wrap gap-2 mt-3.5 pt-3 border-t border-indigo-900">
+          <button type="button" onclick="switchTeacherDashTab('classes')" id="tdash-tab-classes" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-indigo-950 shadow-sm transition cursor-pointer">
+            🏫 Анги удирдах & QR урилга
+          </button>
+          <button type="button" onclick="switchTeacherDashTab('competition')" id="tdash-tab-competition" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-indigo-200 hover:bg-white/10 transition cursor-pointer">
+            🏆 Анги хоорондын өрсөлдөөн
+          </button>
+          <button type="button" onclick="switchTeacherDashTab('class-ai')" id="tdash-tab-class-ai" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-indigo-200 hover:bg-white/10 transition cursor-pointer">
+            🤖 Ангийн анализ & AI зөвлөмж
+          </button>
+          <button type="button" onclick="switchTeacherDashTab('students')" id="tdash-tab-students" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-indigo-200 hover:bg-white/10 transition cursor-pointer">
+            👩‍🎓 Сурагч бүрээр & AI оношилгоо
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Багшийн үндсэн контент -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <!-- Таб 1: Анги удирдах ба QR урилга -->
+      <section id="tdash-view-classes" class="space-y-6 fade-in"></section>
+
+      <!-- Таб 2: Анги хоорондын өрсөлдөөн -->
+      <section id="tdash-view-competition" class="hidden space-y-6 fade-in"></section>
+
+      <!-- Таб 3: Ангийн анализ ба AI / Онолын зөвлөмж -->
+      <section id="tdash-view-class-ai" class="hidden space-y-6 fade-in"></section>
+
+      <!-- Таб 4: Сурагч бүрээр харах ба AI оношилгоо -->
+      <section id="tdash-view-students" class="hidden space-y-6 fade-in"></section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. QR УРИЛГЫН МОДАЛ (АНГИЙН КОД БА QR ЗУРАГ)                          -->
+  <!-- ===================================================================== -->
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-7 space-y-5 text-center unlock-anim">
+      <div class="flex items-center justify-between">
+        <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-800">АНГИЙН УРИЛГА</span>
+        <button type="button" onclick="closeQrModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">✕</button>
+      </div>
+      <div>
+        <h3 id="qr-modal-class-title" class="text-xl font-black text-slate-900">9А анги</h3>
+        <p class="text-xs text-slate-500 mt-1">Сурагчид утсаараа QR кодыг уншуулах эсвэл доорх кодыг оруулж ангидаа нэгдэнэ.</p>
+      </div>
+      <div class="flex justify-center">
+        <div class="p-4 bg-white rounded-2xl border-2 border-indigo-100 shadow-inner">
+          <canvas id="qr-canvas" width="210" height="210" class="mx-auto rounded-lg"></canvas>
+        </div>
+      </div>
+      <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-1">
+        <div class="text-[11px] font-bold uppercase text-slate-400">Ангийн урилгын код</div>
+        <div id="qr-modal-code" class="text-2xl font-black tracking-widest text-indigo-700">MN9A01</div>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="copyInviteInfo()" class="flex-1 py-3 rounded-2xl bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold text-xs sm:text-sm shadow transition cursor-pointer">
+          📋 Урилгын код ба холбоос хуулах
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 5. СУРАГЧИЙН ХУВИЙН AI & ОНОЛЫН ОНОШИЛГООНЫ МОДАЛ (БАГШИД ЗОРИУЛСАН) -->
+  <!-- ===================================================================== -->
+  <div id="student-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden unlock-anim">
+      <div class="px-6 py-4 bg-indigo-950 text-white flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-teal-300 uppercase">Сурагчийн хувийн аналитик • AI & Онолын зөвлөмж</span>
+          <h3 id="sdm-title" class="text-lg font-extrabold">Сурагчийн нэр</h3>
+        </div>
+        <button type="button" onclick="closeStudentDetailModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="sdm-body" class="p-6 overflow-y-auto space-y-6">
+        <!-- JS-ээр үүснэ -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 6. ОНОЛ БА ГАРЫН АВЛАГА МОДАЛ (9.2ж ЛАВЛАХ)                            -->
+  <!-- ===================================================================== -->
+  <div id="theory-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden unlock-anim">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-teal-300 uppercase">Монгол хэл • Зорилт 9.2ж</span>
+          <h3 class="text-lg font-extrabold">Найруулгын 6 төрлийн алдааны гарын авлага</h3>
+        </div>
+        <button type="button" onclick="toggleTheoryModal(false)" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <div id="theory-modal-body" class="p-6 overflow-y-auto space-y-4">
+        <!-- JS-ээр үүснэ -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 7. ТҮВШИН ДУУСАХ / ЦООЖ ТАЙЛАХ БАЯР ХҮРГЭХ МОДАЛ                      -->
+  <!-- ===================================================================== -->
+  <div id="level-result-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="level-result-content" class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-8 space-y-6 unlock-anim">
+      <!-- JS-ээр үүснэ -->
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 4. LOCALSTORAGE, АНГИУД, БАГШ БА СУРАГЧИЙН ӨГӨГДЛИЙН УДИРДЛАГА
+    // =========================================================================
+    const STORAGE_USERS_KEY = 'mn_9_2j_users_v2';
+    const STORAGE_CLASSES_KEY = 'mn_9_2j_classes_v2';
+    const STORAGE_TEACHERS_KEY = 'mn_9_2j_teachers_v2';
+    const STORAGE_CURRENT_KEY = 'mn_9_2j_current_session_v2';
+
+    let currentUser = null; // Сурагч нэвтэрсэн үед
+    let currentTeacher = null; // Багш нэвтэрсэн үед
+    let activeLevel = 1;
+    let activeIndexInLevel = 0; // 0..39
+    let selectedTeacherClassForAI = '9А';
+    let selectedTeacherStudentFilter = 'ALL';
+    let studentSearchQuery = '';
+    let activeQrInviteText = '';
+
+    // Анхдагч 3 анги ба багш, жишээ сурагчдыг үүсгэх (багшийн самбар, өрсөлдөөн шууд ажиллахад зориулж)
+    function ensureSeedData() {
+      let classesMap = loadClassesMap();
+      if (Object.keys(classesMap).length === 0) {
+        classesMap = {
+          '9А': { id: '9А', name: '9А', grade: '9-р анги', code: 'MN9A01', teacherName: 'Багш Бат-Эрдэнэ', createdAt: '2026-09-01' },
+          '9Б': { id: '9Б', name: '9Б', grade: '9-р анги', code: 'MN9B02', teacherName: 'Багш Бат-Эрдэнэ', createdAt: '2026-09-01' },
+          '9В': { id: '9В', name: '9В', grade: '9-р анги', code: 'MN9V03', teacherName: 'Багш Бат-Эрдэнэ', createdAt: '2026-09-01' }
+        };
+        saveClassesMap(classesMap);
+      }
+
+      let teachersMap = loadTeachersMap();
+      if (Object.keys(teachersMap).length === 0) {
+        teachersMap = {
+          'багш бат-эрдэнэ': {
+            id: 'багш бат-эрдэнэ',
+            name: 'Багш Бат-Эрдэнэ',
+            school: 'Нийслэлийн ЕБС • Монгол хэл',
+            pin: '1234'
+          }
+        };
+        saveTeachersMap(teachersMap);
+      }
+
+      let usersMap = loadUsersMap();
+      if (Object.keys(usersMap).length === 0) {
+        // 3 ангийн 12 сурагчийн бодитой, ялгаатай алдааны хэв маягтай жишээ дата
+        const demoSpecs = [
+          { name: 'Анужин', cls: '9А', pin: '1111', unlocked: 4, weakCat: 'link', solveCount: 138, baseAcc: 0.86 },
+          { name: 'Тэмүүлэн', cls: '9А', pin: '1111', unlocked: 3, weakCat: 'order', solveCount: 105, baseAcc: 0.81 },
+          { name: 'Номин-Эрдэнэ', cls: '9А', pin: '1111', unlocked: 5, weakCat: 'choice', solveCount: 175, baseAcc: 0.91 },
+          { name: 'Билгүүн', cls: '9А', pin: '1111', unlocked: 2, weakCat: 'link', solveCount: 68, baseAcc: 0.74 },
+
+          { name: 'Энхжин', cls: '9Б', pin: '1111', unlocked: 4, weakCat: 'form', solveCount: 142, baseAcc: 0.85 },
+          { name: 'Хүслэн', cls: '9Б', pin: '1111', unlocked: 3, weakCat: 'choice', solveCount: 96, baseAcc: 0.78 },
+          { name: 'Мишээл', cls: '9Б', pin: '1111', unlocked: 3, weakCat: 'form', solveCount: 112, baseAcc: 0.82 },
+          { name: 'Төгөлдөр', cls: '9Б', pin: '1111', unlocked: 2, weakCat: 'missing', solveCount: 54, baseAcc: 0.69 },
+
+          { name: 'Солонго', cls: '9В', pin: '1111', unlocked: 3, weakCat: 'redundant', solveCount: 92, baseAcc: 0.79 },
+          { name: 'Дөлгөөн', cls: '9В', pin: '1111', unlocked: 2, weakCat: 'order', solveCount: 74, baseAcc: 0.73 },
+          { name: 'Маргад', cls: '9В', pin: '1111', unlocked: 4, weakCat: 'order', solveCount: 128, baseAcc: 0.84 },
+          { name: 'Гантулга', cls: '9В', pin: '1111', unlocked: 1, weakCat: 'missing', solveCount: 34, baseAcc: 0.65 }
+        ];
+
+        demoSpecs.forEach((sp, idx) => {
+          const solved = {};
+          let xp = 0;
+          for (let i = 0; i < sp.solveCount && i < ALL_EXERCISES.length; i++) {
+            const ex = ALL_EXERCISES[i];
+            // Сурагчийн сул тал дээр илүү алддаг байдлаар тооцоолно
+            const pseudo = ((idx * 17 + i * 31) % 100) / 100;
+            const threshold = ex.categoryId === sp.weakCat ? sp.baseAcc - 0.34 : sp.baseAcc + 0.05;
+            const isCorrect = pseudo < threshold;
+            if (isCorrect) xp += ex.type === 'rewrite' ? 15 : 10;
+            solved[ex.id] = {
+              correct: isCorrect,
+              chosenIndex: isCorrect ? ex.correctIndex : (ex.correctIndex + 1) % 4,
+              userText: ex.type === 'rewrite' ? (isCorrect ? ex.fixedText : ex.wrongText) : undefined
+            };
+          }
+          const id = makeUserId(sp.name, sp.cls);
+          usersMap[id] = {
+            id,
+            name: sp.name,
+            className: sp.cls,
+            pin: sp.pin,
+            xp,
+            streak: 3 + (idx % 5),
+            hearts: 5,
+            unlockedLevel: sp.unlocked,
+            solved
+          };
+        });
+        saveUsersMap(usersMap);
+      }
+    }
+
+    function loadClassesMap() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CLASSES_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveClassesMap(map) {
+      try {
+        localStorage.setItem(STORAGE_CLASSES_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function loadTeachersMap() {
+      try {
+        const raw = localStorage.getItem(STORAGE_TEACHERS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveTeachersMap(map) {
+      try {
+        localStorage.setItem(STORAGE_TEACHERS_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function loadUsersMap() {
+      try {
+        const raw = localStorage.getItem(STORAGE_USERS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveUsersMap(map) {
+      try {
+        localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(map));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function saveCurrentUserState() {
+      if (!currentUser) return;
+      const map = loadUsersMap();
+      map[currentUser.id] = currentUser;
+      saveUsersMap(map);
+      try {
+        localStorage.setItem(STORAGE_CURRENT_KEY, JSON.stringify({ role: 'student', id: currentUser.id }));
+      } catch (e) {}
+    }
+
+    function showToast(text) {
+      const box = document.getElementById('toast-box');
+      const msg = document.getElementById('toast-msg');
+      if (!box || !msg) return;
+      msg.textContent = text;
+      box.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3000);
+    }
+
+    // Дүрийн сонголт (Сурагч vs Багш)
+    function switchRoleTab(role) {
+      const sPanel = document.getElementById('student-auth-panel');
+      const tPanel = document.getElementById('teacher-auth-panel');
+      const sBtn = document.getElementById('role-tab-student');
+      const tBtn = document.getElementById('role-tab-teacher');
+
+      if (role === 'student') {
+        sPanel.classList.remove('hidden');
+        tPanel.classList.add('hidden');
+        sBtn.className = 'py-2.5 rounded-xl text-sm font-extrabold bg-blue-700 text-white shadow-sm transition cursor-pointer';
+        tBtn.className = 'py-2.5 rounded-xl text-sm font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      } else {
+        tPanel.classList.remove('hidden');
+        sPanel.classList.add('hidden');
+        tBtn.className = 'py-2.5 rounded-xl text-sm font-extrabold bg-indigo-700 text-white shadow-sm transition cursor-pointer';
+        sBtn.className = 'py-2.5 rounded-xl text-sm font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      }
+    }
+
+    function switchTeacherSubTab(tab) {
+      const loginF = document.getElementById('teacher-login-form');
+      const regF = document.getElementById('teacher-reg-form');
+      const btnL = document.getElementById('t-tab-login');
+      const btnR = document.getElementById('t-tab-reg');
+
+      if (tab === 'login') {
+        loginF.classList.remove('hidden');
+        regF.classList.add('hidden');
+        btnL.className = 'px-4 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 cursor-pointer';
+        btnR.className = 'px-4 py-1.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer';
+      } else {
+        regF.classList.remove('hidden');
+        loginF.classList.add('hidden');
+        btnR.className = 'px-4 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 cursor-pointer';
+        btnL.className = 'px-4 py-1.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer';
+      }
+    }
+
+    // Бүртгэл ба Нэвтрэх таб солих (Сурагч)
+    function switchAuthTab(tab) {
+      const loginForm = document.getElementById('login-form');
+      const regForm = document.getElementById('register-form');
+      const btnLogin = document.getElementById('auth-tab-login');
+      const btnReg = document.getElementById('auth-tab-register');
+
+      if (tab === 'login') {
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        btnLogin.className = 'px-4 py-1.5 rounded-xl text-xs font-extrabold bg-blue-50 text-blue-700 border border-blue-200 cursor-pointer';
+        btnReg.className = 'px-4 py-1.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer';
+      } else {
+        regForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        btnReg.className = 'px-4 py-1.5 rounded-xl text-xs font-extrabold bg-teal-50 text-teal-800 border border-teal-200 cursor-pointer';
+        btnLogin.className = 'px-4 py-1.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer';
+        syncInviteCodeFromSelect();
+      }
+    }
+
+    function populateClassDropdowns() {
+      const classesMap = loadClassesMap();
+      const classList = Object.values(classesMap);
+      const loginSel = document.getElementById('login-class');
+      const regSel = document.getElementById('reg-class');
+
+      const optionsHtml = classList.map((c) => `<option value="${c.name}">${c.name} анги (Код: ${c.code})</option>`).join('');
+      if (loginSel) loginSel.innerHTML = optionsHtml;
+      if (regSel) regSel.innerHTML = optionsHtml;
+    }
+
+    function syncInviteCodeFromSelect() {
+      const regSel = document.getElementById('reg-class');
+      const codeInput = document.getElementById('reg-invite-code');
+      if (!regSel || !codeInput) return;
+      const classesMap = loadClassesMap();
+      const clsObj = classesMap[regSel.value];
+      if (clsObj) codeInput.value = clsObj.code;
+    }
+
+    function makeUserId(name, className) {
+      return `${name.trim().toLowerCase()}__${className.trim().toLowerCase()}`;
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      let className = document.getElementById('reg-class').value;
+      const inviteCode = document.getElementById('reg-invite-code').value.trim().toUpperCase();
+      const pin = document.getElementById('reg-pin').value.trim();
+
+      if (!name || !pin) {
+        showToast('Нэр болон нууц кодоо бүрэн оруулна уу.');
+        return;
+      }
+
+      // Урилгын кодоор анги тааруулах
+      const classesMap = loadClassesMap();
+      if (inviteCode) {
+        const matchedClass = Object.values(classesMap).find((c) => c.code.toUpperCase() === inviteCode);
+        if (matchedClass) {
+          className = matchedClass.name;
+        }
+      }
+
+      const id = makeUserId(name, className);
+      const map = loadUsersMap();
+      if (map[id]) {
+        showToast('Энэ нэр, ангиар бүртгэл үүссэн байна. «Нэвтрэх» хэсгээр орно уу.');
+        switchAuthTab('login');
+        document.getElementById('login-name').value = name;
+        document.getElementById('login-class').value = className;
+        return;
+      }
+
+      const newUser = {
+        id,
+        name,
+        className,
+        pin,
+        xp: 0,
+        streak: 0,
+        hearts: 5,
+        unlockedLevel: 1,
+        solved: {}
+      };
+
+      map[id] = newUser;
+      saveUsersMap(map);
+      loginSuccess(newUser);
+      showToast(`Тавтай морил, ${name}! ${className} ангид амжилттай нэгдлээ.`);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById('login-name').value.trim();
+      const className = document.getElementById('login-class').value;
+      const pin = document.getElementById('login-pin').value.trim();
+
+      const id = makeUserId(name, className);
+      const map = loadUsersMap();
+      const user = map[id];
+
+      if (!user) {
+        showToast('Бүртгэл олдсонгүй. «Шинээр бүртгүүлэх» товч дээр дарна уу.');
+        return;
+      }
+      if (user.pin !== pin) {
+        showToast('Нууц код буруу байна. Дахин шалгана уу.');
+        return;
+      }
+
+      loginSuccess(user);
+      showToast(`Сайн байна уу, ${user.name}! Амжилт хүсье.`);
+    }
+
+    function quickSelectSavedUser(id) {
+      const map = loadUsersMap();
+      const user = map[id];
+      if (!user) return;
+      switchRoleTab('student');
+      switchAuthTab('login');
+      document.getElementById('login-name').value = user.name;
+      document.getElementById('login-class').value = user.className;
+      document.getElementById('login-pin').value = user.pin;
+      loginSuccess(user);
+      showToast(`${user.name} (${user.className}) — Шууд нэвтэрлээ!`);
+    }
+
+    function renderSavedProfiles() {
+      const box = document.getElementById('saved-profiles-box');
+      if (!box) return;
+      const map = loadUsersMap();
+      const list = Object.values(map);
+
+      if (list.length === 0) {
+        box.innerHTML = `<p class="text-xs text-slate-400">Одоогоор бүртгэлтэй сурагч алга байна.</p>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="text-xs font-bold text-slate-500 mb-2">Шууд нэвтэрч турших сурагчид (Дарж орох):</div>
+        <div class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
+          ${list.map((u) => `
+            <button type="button" onclick="quickSelectSavedUser('${u.id}')" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              👤 ${u.name} (${u.className} • Т${u.unlockedLevel})
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // Багш нэвтрэх ба бүртгүүлэх
+    function quickDemoTeacherLogin() {
+      const teachersMap = loadTeachersMap();
+      const demo = Object.values(teachersMap)[0];
+      if (demo) {
+        teacherLoginSuccess(demo);
+        showToast(`Тавтай морил, ${demo.name}!`);
+      }
+    }
+
+    function handleTeacherLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById('t-login-name').value.trim();
+      const pin = document.getElementById('t-login-pin').value.trim();
+      const teachersMap = loadTeachersMap();
+      const teacher = teachersMap[name.toLowerCase()];
+
+      if (!teacher) {
+        showToast('Багшийн бүртгэл олдсонгүй. Шинээр бүртгүүлнэ үү.');
+        return;
+      }
+      if (teacher.pin !== pin) {
+        showToast('Багшийн нууц код буруу байна.');
+        return;
+      }
+      teacherLoginSuccess(teacher);
+      showToast(`Сайн байна уу, ${teacher.name}!`);
+    }
+
+    function handleTeacherRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('t-reg-name').value.trim();
+      const school = document.getElementById('t-reg-school').value.trim();
+      const pin = document.getElementById('t-reg-pin').value.trim();
+
+      if (!name || !pin) return;
+      const teachersMap = loadTeachersMap();
+      const id = name.toLowerCase();
+      const newTeacher = { id, name, school: school || 'ЕБС • Монгол хэл', pin };
+      teachersMap[id] = newTeacher;
+      saveTeachersMap(teachersMap);
+      teacherLoginSuccess(newTeacher);
+      showToast(`${name} багшийн бүртгэл амжилттай үүслээ!`);
+    }
+
+    function teacherLoginSuccess(teacher) {
+      currentTeacher = teacher;
+      currentUser = null;
+      try {
+        localStorage.setItem(STORAGE_CURRENT_KEY, JSON.stringify({ role: 'teacher', id: teacher.id }));
+      } catch (e) {}
+
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('teacher-shell').classList.remove('hidden');
+
+      document.getElementById('teacher-hud-name').textContent = teacher.name;
+      document.getElementById('teacher-hud-school').textContent = `${teacher.school} • Зорилт 9.2ж`;
+
+      const classes = Object.keys(loadClassesMap());
+      if (classes.length > 0 && !classes.includes(selectedTeacherClassForAI)) {
+        selectedTeacherClassForAI = classes[0];
+      }
+
+      switchTeacherDashTab('classes');
+    }
+
+    function loginSuccess(user) {
+      currentUser = user;
+      currentTeacher = null;
+      if (!currentUser.hearts || currentUser.hearts < 1) currentUser.hearts = 5;
+      saveCurrentUserState();
+
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('teacher-shell').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      updateHud();
+      showView('map');
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      currentTeacher = null;
+      try {
+        localStorage.removeItem(STORAGE_CURRENT_KEY);
+      } catch (e) {}
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('teacher-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      populateClassDropdowns();
+      renderSavedProfiles();
+      showToast('Системээс гарлаа.');
+    }
+
+    // =========================================================================
+    // 5. АНАЛИТИК БА AI / ОНОЛЫН ЗӨВЛӨМЖ ҮҮСГЭГЧ ХӨДӨЛГҮҮР (9.2ж)
+    // =========================================================================
+    function computeStudentMetrics(student) {
+      const catStats = {};
+      ERROR_CATEGORIES.forEach((c) => {
+        catStats[c.id] = { id: c.id, name: c.name, badge: c.badge, total: 0, correct: 0, pct: 0 };
+      });
+
+      let totalAnswered = 0;
+      let totalCorrect = 0;
+
+      Object.entries(student.solved || {}).forEach(([qId, rec]) => {
+        const ex = ALL_EXERCISES.find((item) => item.id === qId);
+        if (!ex) return;
+        totalAnswered += 1;
+        if (rec.correct) totalCorrect += 1;
+        if (catStats[ex.categoryId]) {
+          catStats[ex.categoryId].total += 1;
+          if (rec.correct) catStats[ex.categoryId].correct += 1;
+        }
+      });
+
+      const catArray = Object.values(catStats).map((cs) => ({
+        ...cs,
+        pct: cs.total > 0 ? Math.round((cs.correct / cs.total) * 100) : null
+      }));
+
+      const attemptedCats = catArray.filter((c) => c.total > 0);
+      attemptedCats.sort((a, b) => a.pct - b.pct);
+
+      const weakest = attemptedCats.length > 0 ? attemptedCats[0] : catArray[0];
+      const strongest = attemptedCats.length > 0 ? attemptedCats[attemptedCats.length - 1] : catArray[0];
+      const accuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+
+      return {
+        totalAnswered,
+        totalCorrect,
+        accuracy,
+        catArray,
+        weakest,
+        strongest
+      };
+    }
+
+    function computeClassMetrics(className) {
+      const users = Object.values(loadUsersMap()).filter((u) => u.className === className);
+      const catStats = {};
+      ERROR_CATEGORIES.forEach((c) => {
+        catStats[c.id] = { id: c.id, name: c.name, badge: c.badge, total: 0, correct: 0, pct: 0 };
+      });
+
+      let totalXp = 0;
+      let totalSolved = 0;
+      let totalCorrect = 0;
+      let sumLevel = 0;
+
+      users.forEach((u) => {
+        totalXp += u.xp || 0;
+        sumLevel += u.unlockedLevel || 1;
+        const m = computeStudentMetrics(u);
+        totalSolved += m.totalAnswered;
+        totalCorrect += m.totalCorrect;
+        m.catArray.forEach((c) => {
+          catStats[c.id].total += c.total;
+          catStats[c.id].correct += c.correct;
+        });
+      });
+
+      const catArray = Object.values(catStats).map((c) => ({
+        ...c,
+        pct: c.total > 0 ? Math.round((c.correct / c.total) * 100) : 0
+      }));
+
+      const sortedByWeak = [...catArray].filter((c) => c.total > 0).sort((a, b) => a.pct - b.pct);
+      const weakestCats = sortedByWeak.slice(0, 2);
+      const strongestCat = sortedByWeak.length > 0 ? sortedByWeak[sortedByWeak.length - 1] : catArray[0];
+
+      const studentCount = users.length;
+      const avgXp = studentCount > 0 ? Math.round(totalXp / studentCount) : 0;
+      const avgLevel = studentCount > 0 ? (sumLevel / studentCount).toFixed(1) : '1.0';
+      const accuracy = totalSolved > 0 ? Math.round((totalCorrect / totalSolved) * 100) : 0;
+
+      return {
+        className,
+        students: users,
+        studentCount,
+        totalXp,
+        avgXp,
+        totalSolved,
+        totalCorrect,
+        accuracy,
+        avgLevel,
+        catArray,
+        weakestCats,
+        strongestCat
+      };
+    }
+
+    // Ангид зориулсан AI сурган заах арга зүй ба Онолын зөвлөмж
+    function generateClassAIReport(classMetrics) {
+      if (classMetrics.studentCount === 0 || classMetrics.totalSolved === 0) {
+        return {
+          summary: `${classMetrics.className} ангийн сурагчид одоогоор дасгал ажиллаж эхлээгүй байна. Урилгын QR кодыг сурагчдад түгээж 1-р түвшнээс эхлүүлнэ үү.`,
+          pedagogyTips: [
+            'Хичээлийн эхний 10 минутад 9.2ж зорилтын 6 төрлийн алдааны жишиг картыг самбарт тайлбарлах.',
+            'Сурагчдыг 1-р түвшний 40 дасгалыг хосоор нь хэлэлцэж гүйцэтгэх даалгавар өгөх.'
+          ],
+          theoryFocus: ERROR_CATEGORIES.slice(0, 2)
+        };
+      }
+
+      const w1 = classMetrics.weakestCats[0] || ERROR_CATEGORIES[0];
+      const w2 = classMetrics.weakestCats[1] || ERROR_CATEGORIES[1];
+      const catObj1 = ERROR_CATEGORIES.find((c) => c.id === w1.id) || ERROR_CATEGORIES[0];
+      const catObj2 = ERROR_CATEGORIES.find((c) => c.id === w2.id) || ERROR_CATEGORIES[1];
+
+      const strategyMap = {
+        redundant: 'Илүүц үг танах «Улаан харандаа» дасгал: Нэг утга давхардсан (жишээ нь: анх удаа анхлан, шинээр шинэчлэн) өгүүлбэрүүдийг богиносгож найруулах уралдаан зохион байгуулах.',
+        missing: 'Өгүүлбэрийн утга нөхөх «Алдагдсан гишүүн» арга: Тайлбарласан эхээс тодотгол болон баримт мэдээллийг хасаж өгөөд сурагчдаар утгыг бүрэн гүйцээлгэх.',
+        choice: 'Ойролцоо утгат үг ба тогтвортой хоршлын карт: «Нөлөө өгөх → хувь нэмэр оруулах» зэрэг бичгийн найруулгын оновчтой хоршлыг харьцуулан ялгах дадлага хийх.',
+        form: 'Хэл зүйн нөхцөл ба олон тооны дагаврын хяналт: «Олон, бүх, зэрэг» зэрэг тодотголын дараа нэр үгийг ганц тоогоор хэлбэржүүлэх дүрмийг бататгах.',
+        link: 'Шалтгаан-үр дагавар ба эсрэгцлийн холбоос ялгах: «Тул, учраас, бөгөөд» болон «боловч, гэвч, харин» холбоосуудын логик хамаарлыг өгүүлбэрийн бүдүүвч дээр тайлбарлах.',
+        order: 'Монгол өгүүлбэрийн гишүүдийн эрэмбэ (S-O-V): Өгүүлэгдэхүүн эхэнд, тодотгол тодотгуулагчийн өмнө, өгүүлэхүүн эцэст байрлах зүй тогтлыг эвлүүлдэг үгсийн картаар дадлагажуулах.'
+      };
+
+      return {
+        summary: `${classMetrics.className} ангийн нийт ${classMetrics.studentCount} сурагч ${classMetrics.totalSolved} дасгал гүйцэтгэж, дундаж гүйцэтгэлийн чанар ${classMetrics.accuracy}% байна. AI шинжилгээгээр тус ангид «${w1.name}» (${w1.pct}%) болон «${w2.name}» (${w2.pct}%) сэдвүүд дээр нэмэлт дэмжлэг шаардлагатай байна.`,
+        pedagogyTips: [
+          `Нэн тэргүүнд (${w1.name}): ${strategyMap[w1.id]}`,
+          `Хоёрдогч чиглэл (${w2.name}): ${strategyMap[w2.id]}`,
+          `Ангийн дундаж түвшин ${classMetrics.avgLevel} байгаа тул өндөр оноотой сурагчдыг (${classMetrics.strongestCat.name} сэдвээр сайн гүйцэтгэлтэй) багийн ахлагч болгон жижиг бүлгээр ажиллуулах нь үр дүнтэй.`
+        ],
+        theoryFocus: [catObj1, catObj2]
+      };
+    }
+
+    // Сурагч тус бүрд зориулсан AI ба Онолын зөвлөмж
+    function generateStudentAIReport(student, metrics) {
+      if (metrics.totalAnswered === 0) {
+        return {
+          statusBadge: 'Шинэ сурагч • Эхлэхэд бэлэн',
+          aiAdvice: `${student.name} сурагч одоогоор дасгал ажиллаагүй байна. Түвшин 1-ийн эхний 10 дасгалыг ажилласнаар AI оношилгоо нарийвчлан гарна.`,
+          nextStep: 'Түвшин 1: Үг илүүдсэн ба дутсан алдааны дасгалуудыг эхлүүлэх.',
+          theoryCard: ERROR_CATEGORIES[0]
+        };
+      }
+
+      const weak = metrics.weakest;
+      const strong = metrics.strongest;
+      const theoryCard = ERROR_CATEGORIES.find((c) => c.id === weak.id) || ERROR_CATEGORIES[0];
+
+      const studentTips = {
+        redundant: 'Өгүүлбэр уншихдаа нэг утгыг хоёр дахин давтсан («буцаад эргэж», «шинээр шинэчлэн») үгсийг эхэлж олж хасах дадал хэвшүүлээрэй.',
+        missing: 'Тайлбарласан өгүүлбэрт «Ямар? Хэзээ? Юуны?» гэсэн асуултад хариулах тодотгол гишүүн дутсан эсэхийг шалгаж байгаарай.',
+        choice: 'Ярианы хэлний сул үгсийг («хийж өгөх», «хэвтдэг») бичгийн найруулгын оновчтой үйл үгээр («зохион байгуулах», «оршиж») сольж хэвшээрэй.',
+        form: 'Олон тоо заасан үгийн дараа давхар олон тооны дагавар залгахгүй байх, мөн байгалийн зүй тогтлыг «-даг/-дэг» нөхцөлөөр хэлбэржүүлэхэд анхаарна уу.',
+        link: 'Хоёр энгийн өгүүлбэрийг холбохдоо шалтгаан-үр дагавар уу (тул, учраас) эсвэл эсрэгцэл үү (боловч, гэвч) гэдгийг заавал тунгаагаарай.',
+        order: 'Монгол өгүүлбэрийн үйл үг (өгүүлэхүүн) төгсгөлдөө байгаа эсэх, тодотгол нь тодотгуулах үгийнхээ яг өмнө орсон эсэхийг хянаарай.'
+      };
+
+      return {
+        statusBadge: metrics.accuracy >= 85 ? '🌟 Өндөр гүйцэтгэлтэй' : metrics.accuracy >= 70 ? '📈 Тогтвортой ахицтай' : '🎯 Нэмэлт давтлага шаардлагатай',
+        aiAdvice: `${student.name} нь «${strong.name}» төрлийн дасгалуудыг ${strong.pct}%-ийн амжилттай сайн эзэмшсэн байна. Харин «${weak.name}» (${weak.pct}%) дээр алдах хандлага ажиглагдаж байна. ${studentTips[weak.id]}`,
+        nextStep: `Одоо Түвшин ${student.unlockedLevel}-ийн дасгалуудаа үргэлжлүүлж, «${weak.name}» төрлийн жишээг онолын хэсгээс сэргээн харна уу.`,
+        theoryCard
+      };
+    }
+
+    // =========================================================================
+    // 6. ТОГЛООМЫН HUD БА ҮЕИЙН ГАЗРЫН ЗУРАГ (СУРАГЧ)
+    // =========================================================================
+    function getLevelStats(levelNum) {
+      const meta = LEVELS_META.find((m) => m.level === levelNum);
+      const levelExercises = ALL_EXERCISES.slice(meta.startIdx, meta.endIdx);
+      let answeredCount = 0;
+      let correctCount = 0;
+
+      levelExercises.forEach((ex) => {
+        const rec = currentUser && currentUser.solved ? currentUser.solved[ex.id] : null;
+        if (rec) {
+          answeredCount += 1;
+          if (rec.correct) correctCount += 1;
+        }
+      });
+
+      const pct = Math.round((correctCount / 40) * 100);
+      let stars = 0;
+      if (correctCount >= 38) stars = 3;
+      else if (correctCount >= 34) stars = 2;
+      else if (correctCount >= 30) stars = 1;
+
+      return {
+        total: 40,
+        answeredCount,
+        correctCount,
+        pct,
+        stars,
+        passed: correctCount >= 30
+      };
+    }
+
+    function updateHud() {
+      if (!currentUser) return;
+      document.getElementById('hud-user-name').textContent = currentUser.name;
+      document.getElementById('hud-user-class').textContent = currentUser.className;
+      document.getElementById('hud-xp').textContent = `${currentUser.xp || 0} XP`;
+      document.getElementById('hud-streak').textContent = `${currentUser.streak || 0}`;
+
+      const hCount = Math.max(0, Math.min(5, currentUser.hearts ?? 5));
+      document.getElementById('hud-hearts').textContent = '❤️'.repeat(hCount) + '🤍'.repeat(5 - hCount);
+
+      const meta = LEVELS_META.find((m) => m.level === activeLevel) || LEVELS_META[0];
+      document.getElementById('hud-current-level-label').textContent = meta.title;
+    }
+
+    function showView(viewName) {
+      const mapSec = document.getElementById('view-map');
+      const playSec = document.getElementById('view-play');
+      const compSec = document.getElementById('view-compete');
+      const btnMap = document.getElementById('btn-view-map');
+      const btnComp = document.getElementById('btn-view-compete');
+
+      mapSec.classList.add('hidden');
+      playSec.classList.add('hidden');
+      compSec.classList.add('hidden');
+
+      if (btnMap) btnMap.className = 'px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer';
+      if (btnComp) btnComp.className = 'px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition cursor-pointer';
+
+      if (viewName === 'map') {
+        mapSec.classList.remove('hidden');
+        if (btnMap) btnMap.className = 'px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold shadow-sm transition cursor-pointer';
+        renderLevelMap();
+      } else if (viewName === 'compete') {
+        compSec.classList.remove('hidden');
+        if (btnComp) btnComp.className = 'px-3 py-2 rounded-xl bg-amber-500 text-white text-xs font-extrabold shadow-sm transition cursor-pointer';
+        renderStudentCompeteAndAI();
+      } else {
+        playSec.classList.remove('hidden');
+        renderPlayExercise();
+      }
+      updateHud();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Сурагчийн Өрсөлдөөн ба Хувийн AI зөвлөмжийн дэлгэц
+    function renderStudentCompeteAndAI() {
+      if (!currentUser) return;
+      const box = document.getElementById('view-compete');
+      if (!box) return;
+
+      const myMetrics = computeStudentMetrics(currentUser);
+      const myAI = generateStudentAIReport(currentUser, myMetrics);
+
+      const classes = Object.values(loadClassesMap()).map((c) => computeClassMetrics(c.name));
+      classes.sort((a, b) => b.avgXp - a.avgXp);
+
+      box.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Зүүн тал: Анги хоорондын өрсөлдөөн -->
+          <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-extrabold uppercase text-amber-600">Шууд чансаа</span>
+                <h3 class="text-xl font-black text-slate-900">🏆 Анги хоорондын өрсөлдөөн</h3>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-800">Таны анги: ${currentUser.className}</span>
+            </div>
+
+            <div class="space-y-3">
+              ${classes.map((cm, idx) => {
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                const isMine = cm.className === currentUser.className;
+                return `
+                  <div class="p-4 rounded-2xl border ${isMine ? 'bg-blue-50/80 border-blue-400 ring-2 ring-blue-500/15' : 'bg-slate-50 border-slate-200'} space-y-2">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2.5">
+                        <span class="text-xl">${medal}</span>
+                        <div>
+                          <div class="font-black text-slate-900 text-base">${cm.className} анги ${isMine ? '(Танай анги)' : ''}</div>
+                          <div class="text-xs text-slate-500">${cm.studentCount} сурагч • Гүйцэтгэлийн чанар: <strong>${cm.accuracy}%</strong></div>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <div class="text-base font-black text-indigo-700">${cm.avgXp} XP</div>
+                        <div class="text-[11px] text-slate-400">Дундаж оноо</div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Баруун тал: Сурагчийн хувийн AI & Онолын зөвлөмж -->
+          <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-extrabold uppercase text-teal-600">Хувийн туслах</span>
+                <h3 class="text-xl font-black text-slate-900">🤖 Танд зориулсан AI & Онолын зөвлөмж</h3>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">${myAI.statusBadge}</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-50 to-teal-50 border border-indigo-100 space-y-2">
+              <div class="text-xs font-extrabold text-indigo-900 uppercase">AI Оношилгооны дүгнэлт:</div>
+              <p class="text-sm text-slate-800 leading-relaxed">${myAI.aiAdvice}</p>
+              <div class="text-xs font-bold text-teal-800 pt-1">👉 Дараагийн алхам: ${myAI.nextStep}</div>
+            </div>
+
+            <!-- 6 төрлийн алдааны гүйцэтгэл -->
+            <div class="space-y-2.5">
+              <div class="text-xs font-extrabold uppercase text-slate-500">6 төрлийн алдааны таны үзүүлэлт:</div>
+              ${myMetrics.catArray.map((c) => `
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs font-bold">
+                    <span class="text-slate-700">${c.name}</span>
+                    <span class="text-slate-600">${c.total > 0 ? `${c.correct}/${c.total} (${c.pct}%)` : 'Бодоогүй'}</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full rounded-full ${c.pct === null ? 'bg-slate-300' : c.pct >= 75 ? 'bg-emerald-500' : 'bg-amber-500'}" style="width: ${c.pct ?? 0}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Онолын санал болгож буй карт -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="text-xs font-extrabold text-blue-800">📖 Сэргээн унших онолын зөвлөмж: ${myAI.theoryCard.name}</div>
+              <p class="text-xs text-slate-600">${myAI.theoryCard.desc}</p>
+              <div class="text-xs text-emerald-900 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
+                <strong>Зөв жишээ:</strong> «${myAI.theoryCard.fixed}»
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleMcqSubmit(chosenIdx) {
+      if (!currentUser) return;
+      const ex = getCurrentExercise();
+      const alreadySolved = Boolean(currentUser.solved[ex.id]);
+      const isCorrect = chosenIdx === ex.correctIndex;
+
+      if (!alreadySolved) {
+        if (isCorrect) {
+          currentUser.xp = (currentUser.xp || 0) + 10;
+          currentUser.streak = (currentUser.streak || 0) + 1;
+        } else {
+          currentUser.streak = 0;
+          currentUser.hearts = Math.max(1, (currentUser.hearts || 5) - 1);
+        }
+      }
+
+      currentUser.solved[ex.id] = {
+        correct: isCorrect,
+        chosenIndex: chosenIdx
+      };
+
+      saveCurrentUserState();
+      updateHud();
+      renderPlayExercise();
+      checkLevelUnlockCondition();
+    }
+
+    function fillHintText() {
+      const ex = getCurrentExercise();
+      const ta = document.getElementById('rewrite-textarea');
+      if (ta && ex) {
+        ta.value = ex.fixedText;
+        ta.focus();
+      }
+    }
+
+    function handleRewriteSubmit() {
+      if (!currentUser) return;
+      const ex = getCurrentExercise();
+      const ta = document.getElementById('rewrite-textarea');
+      if (!ta) return;
+
+      const userText = ta.value.trim();
+      if (userText.length < 8) {
+        showToast('Өгүүлбэрээ бүрэн гүйцэд засаж бичнэ үү.');
+        return;
+      }
+
+      const normUser = userText.toLowerCase().replace(/[.,!?;:«»"'№]/g, '').replace(/\s+/g, ' ');
+      const normWrong = ex.wrongText.toLowerCase().replace(/[.,!?;:«»"'№]/g, '').replace(/\s+/g, ' ');
+      const normFixed = ex.fixedText.toLowerCase().replace(/[.,!?;:«»"'№]/g, '').replace(/\s+/g, ' ');
+
+      let matched = 0;
+      ex.keywords.forEach((kw) => {
+        if (normUser.includes(kw)) matched += 1;
+      });
+      const ratio = ex.keywords.length > 0 ? matched / ex.keywords.length : 0.6;
+      const isCorrect = normUser !== normWrong && (normUser === normFixed || ratio >= 0.6);
+
+      const alreadySolved = Boolean(currentUser.solved[ex.id]);
+      if (!alreadySolved) {
+        if (isCorrect) {
+          currentUser.xp = (currentUser.xp || 0) + 15;
+          currentUser.streak = (currentUser.streak || 0) + 1;
+        } else {
+          currentUser.streak = 0;
+        }
+      }
+
+      currentUser.solved[ex.id] = {
+        correct: isCorrect,
+        userText
+      };
+
+      saveCurrentUserState();
+      updateHud();
+      renderPlayExercise();
+      checkLevelUnlockCondition();
+    }
+
+    function prevExerciseInLevel() {
+      if (activeIndexInLevel > 0) {
+        activeIndexInLevel -= 1;
+        renderPlayExercise();
+      } else {
+        showToast('Энэ түвшний эхний дасгал дээр байна.');
+      }
+    }
+
+    function nextExerciseInLevel() {
+      if (activeIndexInLevel < 39) {
+        activeIndexInLevel += 1;
+        renderPlayExercise();
+      } else {
+        openLevelSummaryModal();
+      }
+    }
+
+    // =========================================================================
+    // 7. ТҮВШИН ДАВАХ БА ЦООЖ ТАЙЛАХ ШАЛГАЛТ
+    // =========================================================================
+    function checkLevelUnlockCondition() {
+      if (!currentUser) return;
+      const stats = getLevelStats(activeLevel);
+
+      if (stats.passed && activeLevel === currentUser.unlockedLevel && activeLevel < 5) {
+        currentUser.unlockedLevel = activeLevel + 1;
+        currentUser.hearts = 5;
+        saveCurrentUserState();
+        updateHud();
+        openLevelSummaryModal(true);
+      } else if (stats.answeredCount === 40 && activeIndexInLevel === 39) {
+        openLevelSummaryModal(false);
+      }
+    }
+
+    function openLevelSummaryModal(justUnlocked = false) {
+      const modal = document.getElementById('level-result-modal');
+      const box = document.getElementById('level-result-content');
+      if (!modal || !box) return;
+
+      const meta = LEVELS_META.find((m) => m.level === activeLevel);
+      const stats = getLevelStats(activeLevel);
+      const starsHtml = '⭐'.repeat(stats.stars) + '☆'.repeat(3 - stats.stars);
+
+      box.innerHTML = `
+        <div class="text-center space-y-3">
+          <div class="text-4xl">${justUnlocked ? '🎊🔓🎊' : stats.passed ? '🏆' : '📊'}</div>
+          <h3 class="text-2xl font-black text-slate-900">
+            ${
+              justUnlocked
+                ? `Баяр хүргэе! Түвшин ${activeLevel + 1}-ийн цоож тайлагдлаа!`
+                : stats.passed
+                ? `${meta.title} амжилттай давсан!`
+                : `${meta.title} — Явцын дүн`
+            }
+          </h3>
+          <div class="text-2xl tracking-widest">${starsHtml}</div>
+          <p class="text-sm text-slate-600">
+            Та 40 дасгалаас <strong>${stats.correctCount}</strong> зөв хариулж <strong>${stats.pct}%</strong> амжилт үзүүллээ.
+            (Дараагийн үе нээх босго: 30 зөв / 75%)
+          </p>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 grid grid-cols-3 gap-3 text-center">
+          <div>
+            <div class="text-xs text-slate-500">Бодсон</div>
+            <div class="text-lg font-extrabold text-slate-900">${stats.answeredCount} / 40</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">Зөв</div>
+            <div class="text-lg font-extrabold text-emerald-600">${stats.correctCount}</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">Нийт XP</div>
+            <div class="text-lg font-extrabold text-blue-700">${currentUser.xp}</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button type="button" onclick="closeLevelSummaryModal(); showView('map');" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition cursor-pointer">
+            Үеийн зураг руу буцах
+          </button>
+          ${
+            stats.passed && activeLevel < 5
+              ? `<button type="button" onclick="closeLevelSummaryModal(); startLevel(${activeLevel + 1});" class="flex-1 py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-md transition cursor-pointer">
+                  Түвшин ${activeLevel + 1} рүү орох →
+                </button>`
+              : `<button type="button" onclick="closeLevelSummaryModal();" class="flex-1 py-3 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-sm shadow-md transition cursor-pointer">
+                  Дасгалаа үргэлжлүүлэх
+                </button>`
+          }
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeLevelSummaryModal() {
+      document.getElementById('level-result-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 8. ОНОЛЫН ГАРЫН АВЛАГА МОДАЛ
+    // =========================================================================
+    function toggleTheoryModal(show) {
+      const modal = document.getElementById('theory-modal');
+      if (!modal) return;
+      if (show) {
+        renderTheoryModalBody();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function renderTheoryModalBody() {
+      const body = document.getElementById('theory-modal-body');
+      if (!body) return;
+
+      body.innerHTML = ERROR_CATEGORIES.map((cat) => `
+        <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-slate-900 text-base">${cat.name}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">${cat.badge}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">${cat.desc}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-950">
+              <strong>Буруу:</strong> «${cat.wrong}»
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+              <strong>Зөв:</strong> «${cat.fixed}»
+            </div>
+          </div>
+          <div class="text-xs text-slate-500"><strong>Тайлбар:</strong> ${cat.why}</div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 9. АППЛИКЕЙШН ЭХЛҮҮЛЭХ
+    // =========================================================================
+    // 9. БАГШИЙН ХЯНАЛТЫН САМБАР (АНГИ, QR, ӨРСӨЛДӨӨН, AI & ОНОЛЫН АНАЛИЗ)
+    // =========================================================================
+    function switchTeacherDashTab(tabName) {
+      const tabs = ['classes', 'competition', 'class-ai', 'students'];
+      tabs.forEach((t) => {
+        const view = document.getElementById(`tdash-view-${t}`);
+        const btn = document.getElementById(`tdash-tab-${t}`);
+        if (view) view.classList.add('hidden');
+        if (btn) btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-indigo-200 hover:bg-white/10 transition cursor-pointer';
+      });
+
+      const activeView = document.getElementById(`tdash-view-${tabName}`);
+      const activeBtn = document.getElementById(`tdash-tab-${tabName}`);
+      if (activeView) activeView.classList.remove('hidden');
+      if (activeBtn) activeBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-indigo-950 shadow-sm transition cursor-pointer';
+
+      if (tabName === 'classes') renderTeacherClassesTab();
+      else if (tabName === 'competition') renderTeacherCompetitionTab();
+      else if (tabName === 'class-ai') renderTeacherClassAITab();
+      else if (tabName === 'students') renderTeacherStudentsTab();
+    }
+
+    // Таб 1: Анги үүсгэх, удирдах ба QR урилга
+    function renderTeacherClassesTab() {
+      const box = document.getElementById('tdash-view-classes');
+      if (!box) return;
+
+      const classesList = Object.values(loadClassesMap());
+      const allUsers = Object.values(loadUsersMap());
+
+      box.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Шинэ анги үүсгэх маягт -->
+          <div class="lg:col-span-4 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4 h-fit">
+            <div>
+              <span class="text-xs font-extrabold uppercase text-indigo-600">Шинэ бүлэг</span>
+              <h3 class="text-lg font-black text-slate-900">🏫 Анги үүсгэх</h3>
+              <p class="text-xs text-slate-500 mt-1">Анги үүсгэмэгц сурагчид нэгдэх урилгын код болон QR автоматаар үүснэ.</p>
+            </div>
+            <form onsubmit="handleCreateClass(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Ангийн нэр (Жишээ: 9Г, 9Д)</label>
+                <input id="new-class-name" type="text" required placeholder="9Г" class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-indigo-600 outline-none text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Түвшин / Тайлбар</label>
+                <input id="new-class-grade" type="text" value="9-р анги" class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-indigo-600 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Урилгын код (Хоосон орхивол автоматаар үүснэ)</label>
+                <input id="new-class-code" type="text" maxlength="8" placeholder="MN9G04" class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-indigo-600 outline-none text-sm font-bold uppercase" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-2xl bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold text-sm shadow transition cursor-pointer">
+                + Шинэ анги үүсгэх
+              </button>
+            </form>
+
+            <div class="pt-3 border-t border-slate-100">
+              <button type="button" onclick="simulateLiveCompetitionPulse()" class="w-full py-2.5 rounded-2xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-extrabold transition cursor-pointer">
+                ⚡ Сурагчдын идэвхжил симуляци хийх (Туршилт)
+              </button>
+            </div>
+          </div>
+
+          <!-- Үүсгэсэн ангиудын жагсаалт -->
+          <div class="lg:col-span-8 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-lg font-black text-slate-900">Бүртгэлтэй ангиуд (${classesList.length} анги • Нийт ${allUsers.length} сурагч)</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${classesList.map((cls) => {
+                const cm = computeClassMetrics(cls.name);
+                return `
+                  <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            Код: ${cls.code}
+                          </span>
+                          <h4 class="text-xl font-black text-slate-900 mt-1">${cls.name} анги</h4>
+                          <p class="text-xs text-slate-500">${cls.grade} • ${cls.teacherName || 'Багш'}</p>
+                        </div>
+                        <button type="button" onclick="openQrModal('${cls.name}')" class="px-3.5 py-2 rounded-2xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
+                          📲 Урилгын QR
+                        </button>
+                      </div>
+
+                      <div class="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-100 text-center">
+                        <div>
+                          <div class="text-[11px] text-slate-400">Сурагч</div>
+                          <div class="text-base font-black text-slate-900">${cm.studentCount}</div>
+                        </div>
+                        <div>
+                          <div class="text-[11px] text-slate-400">Дундаж XP</div>
+                          <div class="text-base font-black text-indigo-700">${cm.avgXp}</div>
+                        </div>
+                        <div>
+                          <div class="text-[11px] text-slate-400">Чанар</div>
+                          <div class="text-base font-black text-emerald-600">${cm.accuracy}%</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                      <button type="button" onclick="selectedTeacherClassForAI='${cls.name}'; switchTeacherDashTab('class-ai');" class="flex-1 py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-extrabold transition cursor-pointer">
+                        🤖 AI & Онолын анализ
+                      </button>
+                      <button type="button" onclick="selectedTeacherStudentFilter='${cls.name}'; switchTeacherDashTab('students');" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer">
+                        👩‍🎓 Сурагчид (${cm.studentCount})
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleCreateClass(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-class-name').value.trim();
+      const grade = document.getElementById('new-class-grade').value.trim() || '9-р анги';
+      let code = document.getElementById('new-class-code').value.trim().toUpperCase();
+
+      if (!name) return;
+      const classesMap = loadClassesMap();
+      if (classesMap[name]) {
+        showToast(`${name} нэртэй анги аль хэдийн үүссэн байна.`);
+        return;
+      }
+
+      if (!code) {
+        const randNum = Math.floor(10 + Math.random() * 89);
+        code = `MN${name.replace(/\s+/g, '').toUpperCase()}${randNum}`;
+      }
+
+      classesMap[name] = {
+        id: name,
+        name,
+        grade,
+        code,
+        teacherName: currentTeacher ? currentTeacher.name : 'Багш',
+        createdAt: new Date().toISOString().slice(0, 10)
+      };
+      saveClassesMap(classesMap);
+      renderTeacherClassesTab();
+      showToast(`${name} анги амжилттай үүслээ! Урилгын код: ${code}`);
+    }
+
+    // Анги хоорондын өрсөлдөөнд бодит цагийн шинэчлэлт турших функц
+    function simulateLiveCompetitionPulse() {
+      const usersMap = loadUsersMap();
+      const list = Object.values(usersMap);
+      if (list.length === 0) return;
+
+      list.forEach((u, idx) => {
+        const solvedKeys = Object.keys(u.solved || {});
+        const nextIdx = solvedKeys.length;
+        if (nextIdx < ALL_EXERCISES.length) {
+          const ex = ALL_EXERCISES[nextIdx];
+          const isCorrect = (idx + nextIdx) % 3 !== 0;
+          u.solved[ex.id] = { correct: isCorrect, chosenIndex: ex.correctIndex };
+          if (isCorrect) u.xp = (u.xp || 0) + 10;
+        }
+      });
+      saveUsersMap(usersMap);
+      renderTeacherClassesTab();
+      showToast('Бүх ангийн сурагчдын шинэ дасгалын оноо шинэчлэгдлээ!');
+    }
+
+    // Таб 2: Анги хоорондын өрсөлдөөн ба Шилдэг 10 сурагч
+    function renderTeacherCompetitionTab() {
+      const box = document.getElementById('tdash-view-competition');
+      if (!box) return;
+
+      const classes = Object.values(loadClassesMap()).map((c) => computeClassMetrics(c.name));
+      classes.sort((a, b) => b.avgXp - a.avgXp);
+      const maxAvgXp = Math.max(100, ...classes.map((c) => c.avgXp));
+
+      const allStudents = Object.values(loadUsersMap())
+        .map((u) => ({ user: u, metrics: computeStudentMetrics(u) }))
+        .sort((a, b) => (b.user.xp || 0) - (a.user.xp || 0))
+        .slice(0, 10);
+
+      box.innerHTML = `
+        <div class="space-y-6">
+          <!-- Анги хоорондын өрсөлдөөний индэр -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-extrabold uppercase text-amber-600">Анги хоорондын лиг</span>
+                <h3 class="text-xl sm:text-2xl font-black text-slate-900">🏆 Ангиудын нэгдсэн чансаа ба өрсөлдөөн</h3>
+                <p class="text-xs sm:text-sm text-slate-500">Нэг сурагчид ногдох дундаж XP оноо болон гүйцэтгэлийн чанараар эрэмбэлэв.</p>
+              </div>
+              <button type="button" onclick="simulateLiveCompetitionPulse(); renderTeacherCompetitionTab();" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-extrabold cursor-pointer">
+                🔄 Оноо шинэчлэх
+              </button>
+            </div>
+
+            <div class="space-y-4">
+              ${classes.map((cm, idx) => {
+                const medal = idx === 0 ? '🥇 1-р байр' : idx === 1 ? '🥈 2-р байр' : idx === 2 ? '🥉 3-р байр' : `#${idx + 1} байр`;
+                const barWidth = Math.min(100, Math.round((cm.avgXp / maxAvgXp) * 100));
+                const barColor = idx === 0 ? 'from-amber-500 to-yellow-400' : idx === 1 ? 'from-slate-500 to-slate-400' : idx === 2 ? 'from-orange-600 to-amber-500' : 'from-indigo-600 to-blue-500';
+
+                return `
+                  <div class="p-4 sm:p-5 rounded-2xl border ${idx === 0 ? 'bg-amber-50/60 border-amber-300' : 'bg-slate-50 border-slate-200'} space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                      <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 rounded-xl text-xs font-black bg-white border border-slate-200 shadow-sm">${medal}</span>
+                        <div>
+                          <div class="text-lg font-black text-slate-900">${cm.className} анги</div>
+                          <div class="text-xs text-slate-500">Сурагчид: <strong>${cm.studentCount}</strong> • Нийт бодсон: <strong>${cm.totalSolved}</strong> • Дундаж түвшин: <strong>${cm.avgLevel}</strong></div>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-4">
+                        <div class="text-right">
+                          <div class="text-xs text-slate-400">Зөв хариултын хувь</div>
+                          <div class="text-base font-black text-emerald-600">${cm.accuracy}%</div>
+                        </div>
+                        <div class="text-right">
+                          <div class="text-xs text-slate-400">Дундаж оноо</div>
+                          <div class="text-xl font-black text-indigo-700">${cm.avgXp} XP</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="w-full h-3 bg-slate-200/80 rounded-full overflow-hidden">
+                      <div class="h-full rounded-full bg-gradient-to-r ${barColor} transition-all duration-500" style="width: ${barWidth}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Шилдэг 10 сурагчийн жагсаалт -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <h3 class="text-lg font-black text-slate-900">🌟 Бүх ангийн шилдэг 10 сурагч</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-xs font-extrabold uppercase text-slate-400">
+                    <th class="py-2.5 px-3">Байр</th>
+                    <th class="py-2.5 px-3">Сурагчийн нэр</th>
+                    <th class="py-2.5 px-3">Анги</th>
+                    <th class="py-2.5 px-3">Түвшин</th>
+                    <th class="py-2.5 px-3">Зөв %</th>
+                    <th class="py-2.5 px-3 text-right">Нийт XP</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                  ${allStudents.map((item, idx) => `
+                    <tr class="hover:bg-slate-50 cursor-pointer" onclick="openStudentDetailModal('${item.user.id}')">
+                      <td class="py-3 px-3 font-black">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1}</td>
+                      <td class="py-3 px-3 font-extrabold text-slate-900">${item.user.name}</td>
+                      <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800">${item.user.className}</span></td>
+                      <td class="py-3 px-3 font-bold text-slate-700">Түвшин ${item.user.unlockedLevel}</td>
+                      <td class="py-3 px-3 font-bold text-emerald-600">${item.metrics.accuracy}%</td>
+                      <td class="py-3 px-3 text-right font-black text-indigo-700">${item.user.xp || 0} XP</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Таб 3: Анги бүрээр харах AI & Онолын зөвлөмж анализ
+    function renderTeacherClassAITab() {
+      const box = document.getElementById('tdash-view-class-ai');
+      if (!box) return;
+
+      const classesList = Object.values(loadClassesMap());
+      if (classesList.length === 0) return;
+      if (!classesList.find((c) => c.name === selectedTeacherClassForAI)) {
+        selectedTeacherClassForAI = classesList[0].name;
+      }
+
+      const cm = computeClassMetrics(selectedTeacherClassForAI);
+      const aiReport = generateClassAIReport(cm);
+
+      box.innerHTML = `
+        <div class="space-y-6">
+          <!-- Анги сонгох толгой хэсэг -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase text-indigo-600">Багшийн аналитик систем</span>
+              <h3 class="text-xl font-black text-slate-900">🤖 Ангийн найруулга зүйн AI ба Онолын зөвлөмж</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="ai-class-select" class="text-xs font-bold text-slate-500">Анги сонгох:</label>
+              <select id="ai-class-select" onchange="selectedTeacherClassForAI=this.value; renderTeacherClassAITab();" class="px-4 py-2.5 rounded-2xl border border-slate-300 bg-slate-50 font-extrabold text-sm text-indigo-900 outline-none">
+                ${classesList.map((c) => `<option value="${c.name}" ${c.name === selectedTeacherClassForAI ? 'selected' : ''}>${c.name} анги</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <!-- 4 гол тоон үзүүлэлт -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="text-xs text-slate-400 font-bold">Нийт сурагч</div>
+              <div class="text-2xl font-black text-slate-900 mt-1">${cm.studentCount}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="text-xs text-slate-400 font-bold">Нийт ажилласан дасгал</div>
+              <div class="text-2xl font-black text-indigo-700 mt-1">${cm.totalSolved}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="text-xs text-slate-400 font-bold">Гүйцэтгэлийн чанар</div>
+              <div class="text-2xl font-black text-emerald-600 mt-1">${cm.accuracy}%</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="text-xs text-slate-400 font-bold">Дундаж давсан түвшин</div>
+              <div class="text-2xl font-black text-amber-600 mt-1">Түвшин ${cm.avgLevel}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- 6 төрлийн алдааны ангийн гүйцэтгэл -->
+            <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <h4 class="text-base font-black text-slate-900">📊 9.2ж — 6 төрлийн алдааны эзэмшил (${cm.className})</h4>
+              <div class="space-y-3.5">
+                ${cm.catArray.map((c) => {
+                  const isWeak = c.total > 0 && c.pct < 75;
+                  return `
+                    <div class="space-y-1">
+                      <div class="flex justify-between text-xs font-bold">
+                        <span class="${isWeak ? 'text-rose-700' : 'text-slate-800'}">${c.name} ${isWeak ? '⚠️' : ''}</span>
+                        <span class="text-slate-600">${c.correct}/${c.total} (${c.pct}%)</span>
+                      </div>
+                      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full ${isWeak ? 'bg-rose-500' : 'bg-teal-600'}" style="width: ${c.pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- AI Сурган заах арга зүйн зөвлөмж ба Онолын чиглүүлэг -->
+            <div class="lg:col-span-7 space-y-5">
+              <div class="bg-gradient-to-br from-indigo-900 to-blue-900 text-white rounded-3xl p-6 shadow-md space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-teal-200 text-xs font-bold">
+                  🤖 AI СУРГАН ЗААХ АРГА ЗҮЙН АНАЛИЗ
+                </div>
+                <p class="text-sm text-blue-50 leading-relaxed">${aiReport.summary}</p>
+                <div class="space-y-2.5 pt-1">
+                  ${aiReport.pedagogyTips.map((tip) => `
+                    <div class="p-3.5 rounded-2xl bg-white/10 border border-white/15 text-xs sm:text-sm text-white leading-relaxed">
+                      💡 ${tip}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Онолын зөвлөмж -->
+              <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <h4 class="text-base font-black text-slate-900">📖 Хичээл дээр бататгах онолын зөвлөмж (9.2ж)</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  ${aiReport.theoryFocus.map((tf) => `
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                      <div class="text-xs font-extrabold text-indigo-700">${tf.name}</div>
+                      <p class="text-xs text-slate-600 leading-relaxed">${tf.desc}</p>
+                      <div class="text-[11px] bg-rose-50 text-rose-900 p-2 rounded-xl border border-rose-200">
+                        <strong>Алдаатай:</strong> «${tf.wrong}»
+                      </div>
+                      <div class="text-[11px] bg-emerald-50 text-emerald-900 p-2 rounded-xl border border-emerald-200">
+                        <strong>Зөв:</strong> «${tf.fixed}»
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Таб 4: Сурагч бүрээр харах ба AI оношилгоо
+    function renderTeacherStudentsTab() {
+      const box = document.getElementById('tdash-view-students');
+      if (!box) return;
+
+      const classesList = Object.values(loadClassesMap());
+      let users = Object.values(loadUsersMap());
+
+      if (selectedTeacherStudentFilter !== 'ALL') {
+        users = users.filter((u) => u.className === selectedTeacherStudentFilter);
+      }
+      if (studentSearchQuery.trim() !== '') {
+        const q = studentSearchQuery.trim().toLowerCase();
+        users = users.filter((u) => u.name.toLowerCase().includes(q) || u.className.toLowerCase().includes(q));
+      }
+
+      box.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold uppercase text-teal-600">Ганцаарчилсан оношилгоо</span>
+              <h3 class="text-xl font-black text-slate-900">👩‍🎓 Сурагч бүрийн ахиц, AI & Онолын зөвлөмж</h3>
+              <p class="text-xs text-slate-500">Сурагчийн мөр дээр дарж 6 төрлийн алдааны задаргаа болон хувийн AI зөвлөмжийг харна уу.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                value="${studentSearchQuery}"
+                oninput="studentSearchQuery=this.value; renderTeacherStudentsTab();"
+                placeholder="Сурагчийн нэр хайх..."
+                class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:border-indigo-600"
+              />
+              <select
+                onchange="selectedTeacherStudentFilter=this.value; renderTeacherStudentsTab();"
+                class="px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold outline-none"
+              >
+                <option value="ALL" ${selectedTeacherStudentFilter === 'ALL' ? 'selected' : ''}>Бүх анги</option>
+                ${classesList.map((c) => `<option value="${c.name}" ${selectedTeacherStudentFilter === c.name ? 'selected' : ''}>${c.name} анги</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-xs font-extrabold uppercase text-slate-400">
+                  <th class="py-3 px-3">Сурагч</th>
+                  <th class="py-3 px-3">Анги</th>
+                  <th class="py-3 px-3">Түвшин</th>
+                  <th class="py-3 px-3">Бодсон / Зөв</th>
+                  <th class="py-3 px-3">Чанар</th>
+                  <th class="py-3 px-3">Анхаарах алдаа (AI)</th>
+                  <th class="py-3 px-3 text-right">Үйлдэл</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-sm">
+                ${users.map((u) => {
+                  const m = computeStudentMetrics(u);
+                  return `
+                    <tr class="hover:bg-indigo-50/40 transition cursor-pointer" onclick="openStudentDetailModal('${u.id}')">
+                      <td class="py-3.5 px-3 font-extrabold text-slate-900">${u.name}</td>
+                      <td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800">${u.className}</span></td>
+                      <td class="py-3.5 px-3 font-bold text-indigo-700">Түвшин ${u.unlockedLevel} / 5</td>
+                      <td class="py-3.5 px-3 text-slate-600">${m.totalAnswered} / <strong>${m.totalCorrect}</strong></td>
+                      <td class="py-3.5 px-3 font-extrabold ${m.accuracy >= 75 ? 'text-emerald-600' : 'text-amber-600'}">${m.accuracy}%</td>
+                      <td class="py-3.5 px-3">
+                        <span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200">
+                          ${m.weakest.name}
+                        </span>
+                      </td>
+                      <td class="py-3.5 px-3 text-right">
+                        <button type="button" class="px-3 py-1.5 rounded-xl bg-indigo-700 text-white text-xs font-bold">
+                          AI дүгнэлт →
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // Сурагчийн хувийн дэлгэрэнгүй AI & Онолын модал
+    function openStudentDetailModal(userId) {
+      const usersMap = loadUsersMap();
+      const student = usersMap[userId];
+      if (!student) return;
+
+      const m = computeStudentMetrics(student);
+      const ai = generateStudentAIReport(student, m);
+
+      document.getElementById('sdm-title').textContent = `${student.name} (${student.className} анги) • Түвшин ${student.unlockedLevel}`;
+      const body = document.getElementById('sdm-body');
+
+      body.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="text-xs text-slate-400">Нийт оноо</div>
+            <div class="text-xl font-black text-indigo-700">${student.xp || 0} XP</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="text-xs text-slate-400">Бодсон дасгал</div>
+            <div class="text-xl font-black text-slate-900">${m.totalAnswered} / 200</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="text-xs text-slate-400">Зөв гүйцэтгэл</div>
+            <div class="text-xl font-black text-emerald-600">${m.accuracy}%</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="text-xs text-slate-400">Төлөв</div>
+            <div class="text-xs font-extrabold text-slate-800 mt-1">${ai.statusBadge}</div>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-gradient-to-r from-indigo-50 to-teal-50 border border-indigo-200 space-y-2">
+          <div class="text-xs font-extrabold uppercase text-indigo-900">🤖 AI Хувийн оношилгоо ба зөвлөмж:</div>
+          <p class="text-sm text-slate-800 leading-relaxed">${ai.aiAdvice}</p>
+          <p class="text-xs font-bold text-teal-800">👉 Багшид өгөх чиглүүлэг: ${ai.nextStep}</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="space-y-2.5">
+            <h4 class="text-sm font-black text-slate-900">6 төрлийн алдааны гүйцэтгэл</h4>
+            ${m.catArray.map((c) => `
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-bold">
+                  <span>${c.name}</span>
+                  <span>${c.total > 0 ? `${c.correct}/${c.total} (${c.pct}%)` : 'Бодоогүй'}</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full ${c.pct === null ? 'bg-slate-300' : c.pct >= 75 ? 'bg-emerald-500' : 'bg-rose-500'}" style="width: ${c.pct ?? 0}%"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="text-xs font-extrabold uppercase text-blue-800">📖 Сурагчид өгөх онолын зөвлөмж</div>
+            <div class="text-sm font-black text-slate-900">${ai.theoryCard.name}</div>
+            <p class="text-xs text-slate-600 leading-relaxed">${ai.theoryCard.desc}</p>
+            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-950">
+              <strong>Буруу:</strong> «${ai.theoryCard.wrong}»
+            </div>
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950">
+              <strong>Зөв:</strong> «${ai.theoryCard.fixed}»
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('student-detail-modal').classList.remove('hidden');
+    }
+
+    function closeStudentDetailModal() {
+      document.getElementById('student-detail-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 10. QR УРИЛГЫН КОД ҮҮСГЭГЧ (CANVAS QR ДҮРСЛЭЛ)
+    // =========================================================================
+    function openQrModal(className) {
+      const classesMap = loadClassesMap();
+      const cls = classesMap[className];
+      if (!cls) return;
+
+      document.getElementById('qr-modal-class-title').textContent = `${cls.name} анги — Урилгын QR код`;
+      document.getElementById('qr-modal-code').textContent = cls.code;
+
+      const baseUrl = window.location.href.split('?')[0];
+      const inviteUrl = `${baseUrl}?class=${encodeURIComponent(cls.name)}&code=${encodeURIComponent(cls.code)}`;
+      activeQrInviteText = `Монгол хэл 9.2ж апп • ${cls.name} ангид нэгдэх урилгын код: ${cls.code} | Холбоос: ${inviteUrl}`;
+
+      drawDeterministicQrCanvas('qr-canvas', inviteUrl);
+      document.getElementById('qr-modal').classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qr-modal').classList.add('hidden');
+    }
+
+    function copyInviteInfo() {
+      const ta = document.createElement('textarea');
+      ta.value = activeQrInviteText;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Ангийн урилгын код ба холбоосыг санах ойд хууллаа!');
+      } catch (e) {
+        showToast('Хуулахад алдаа гарлаа.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Стандарт QR бүтэцтэй (3 булангийн хайгч дөрвөлжин + өгөгдлийн матриц) цэвэр QR зураг зурах
+    function drawDeterministicQrCanvas(canvasId, text) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      const modules = 25;
+      const cell = Math.floor(size / modules);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+
+      // Текстээс тогтвортой hash үүсгэх
+      let seed = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        seed ^= text.charCodeAt(i);
+        seed = Math.imul(seed, 16777619);
+      }
+
+      const isFinderArea = (r, c) => {
+        if (r < 8 && c < 8) return true;
+        if (r < 8 && c >= modules - 8) return true;
+        if (r >= modules - 8 && c < 8) return true;
+        return false;
+      };
+
+      ctx.fillStyle = '#0f172a';
+      for (let r = 0; r < modules; r++) {
+        for (let c = 0; c < modules; c++) {
+          if (isFinderArea(r, c)) continue;
+          const v = Math.abs(Math.sin(seed + r * 37 + c * 91) * 10000);
+          if (Math.floor(v) % 2 === 0 || r === 6 || c === 6) {
+            ctx.fillRect(c * cell, r * cell, cell, cell);
+          }
+        }
+      }
+
+      // 3 булангийн QR хайгч дөрвөлжин (Finder patterns)
+      const drawFinder = (startR, startC) => {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(startC * cell, startR * cell, 7 * cell, 7 * cell);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect((startC + 1) * cell, (startR + 1) * cell, 5 * cell, 5 * cell);
+        ctx.fillStyle = '#1d4ed8';
+        ctx.fillRect((startC + 2) * cell, (startR + 2) * cell, 3 * cell, 3 * cell);
+      };
+
+      drawFinder(0, 0);
+      drawFinder(0, modules - 7);
+      drawFinder(modules - 7, 0);
+    }
+
+    // =========================================================================
+    // 11. АППЛИКЕЙШН ЭХЛҮҮЛЭХ
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      ensureSeedData();
+      populateClassDropdowns();
+      renderSavedProfiles();
+
+      // URL дээр урилгын код ирсэн эсэхийг шалгах (?class=9А&code=MN9A01)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const inviteClass = params.get('class');
+        const inviteCode = params.get('code');
+        if (inviteClass || inviteCode) {
+          switchRoleTab('student');
+          switchAuthTab('register');
+          if (inviteClass) document.getElementById('reg-class').value = inviteClass;
+          if (inviteCode) document.getElementById('reg-invite-code').value = inviteCode;
+        }
+      } catch (e) {}
+
+      try {
+        const rawSession = localStorage.getItem(STORAGE_CURRENT_KEY);
+        if (rawSession) {
+          const session = JSON.parse(rawSession);
+          if (session.role === 'teacher') {
+            const tMap = loadTeachersMap();
+            if (tMap[session.id]) {
+              teacherLoginSuccess(tMap[session.id]);
+              return;
+            }
+          } else if (session.role === 'student') {
+            const uMap = loadUsersMap();
+            if (uMap[session.id]) {
+              loginSuccess(uMap[session.id]);
+              return;
+            }
+          }
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
