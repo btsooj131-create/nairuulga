@@ -1,0 +1,26 @@
+{
+  "name": "Найруулга зүй 9.2ж — Сургалтын Апп",
+  "short_name": "Найруулга 9.2ж",
+  "description": "Монгол хэлний 9-р ангийн 9.2ж зорилтын хүрээнд 5 түвшин, 200 дасгалтай, багш сурагчийн өрсөлдөөнт сургалтын апп.",
+  "start_url": "/nairuulga/",
+  "scope": "/nairuulga/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f7fb",
+  "theme_color": "#1e3a8a",
+  "lang": "mn",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
